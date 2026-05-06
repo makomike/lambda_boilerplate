@@ -1,0 +1,33 @@
+services:
+  lambda-app:
+    platform: linux/amd64
+    build:
+      context: "."
+    image: lambda-app:latest
+    container_name: app
+    ports:
+      - "8000:8080"
+    depends_on:
+      - localstack
+    command:
+      - "app.lambda_handler"
+    environment:
+      ENV: "local"
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_SESSION_TOKEN: test
+      AWS_DEFAULT_REGION: ap-southeast-1
+  localstack:
+    container_name: "${LOCALSTACK_CONTAINER_NAME:-localstack}"
+    image: localstack/localstack:3
+    ports:
+      - "127.0.0.1:4566:4566"
+      - "127.0.0.1:4510-4559:4510-4559"
+    environment:
+      - DEBUG=${DEBUG:-0}
+      - SERVICES=lambda
+      - AWS_DEFAULT_REGION=us-east-1
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - "${LOCALSTACK_VOLUME_DIR:-./localstack_data}:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
